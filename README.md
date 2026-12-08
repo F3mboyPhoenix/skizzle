@@ -8,6 +8,7 @@ Open `index.html` by double-click. No server or build step.
 - `src/mapgen.js` generates the maze arena from a fixed seed
 - `src/gfx.js`, `src/input.js` canvas and input (rebindable keys, scroll wheel; bindings saved under `skizzle.controls`)
 - `src/sprites.js` cached offscreen-canvas sprites for map objects, fighters, bullets and item icons
+- `src/tiles.js` textured map blocks (stone brick walls, grass, cave rock, base slabs) with edge lighting
 - `src/world.js` map, spatial grid, teams, inventory, world tick
 - `src/entities.js` bullets, player, bots, turrets, resources, wandering animals, campfire, teleport pad
 - `src/brain.js` bot AI (movement, aiming, personalities)
