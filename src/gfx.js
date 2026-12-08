@@ -21,6 +21,25 @@
     },
   };
 
+  function downloadCanvas(canvas, filename) {
+    canvas.toBlob(blob => {
+      if (!blob) {
+        console.error('Failed to export canvas:', filename);
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, 'image/png');
+  }
   function resize() {
     view.w = canvas.width = window.innerWidth;
     view.h = canvas.height = window.innerHeight;
@@ -46,6 +65,9 @@
 
   const g = {
     canvas, ctx, view,
+    exportPng(filename) {
+      downloadCanvas(canvas, filename || 'game.png');
+    },
     color(c) { ctx.fillStyle = c; ctx.strokeStyle = c; },
     rect(x, y, w, h) { ctx.fillRect(x, y, w, h); },
     outline(x, y, w, h) { ctx.strokeRect(x, y, w, h); },

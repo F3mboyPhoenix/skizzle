@@ -21,8 +21,10 @@
   const STORE = 'skizzle.controls';
   const binds = {};                     // action id -> key
   const isReserved = k => k === 'escape' || k === 'dead' || k === 'unidentified' || k === 'process' || (k.length === 1 && k >= '0' && k <= '9');
-  const NAMES = { ' ': 'Space', arrowup: 'Up', arrowdown: 'Down', arrowleft: 'Left', arrowright: 'Right',
-    escape: 'Esc', capslock: 'Caps', pageup: 'PgUp', pagedown: 'PgDn' };
+  const NAMES = {
+    ' ': 'Space', arrowup: 'Up', arrowdown: 'Down', arrowleft: 'Left', arrowright: 'Right',
+    escape: 'Esc', capslock: 'Caps', pageup: 'PgUp', pagedown: 'PgDn'
+  };
 
   function setDefaults() { for (const a of S.ACTIONS) binds[a.id] = a.def; }
   setDefaults();
@@ -141,6 +143,21 @@
     // also on key repeats, so holding Tab never moves the browser focus
     if (Input.capture || HANDLED.has(k) || Object.values(binds).includes(k)) e.preventDefault();
     if (e.repeat) return;
+
+    if (k === 'p' && !Input.capture) {
+      e.preventDefault();
+      S.gfx.exportPng('game.png');
+    }
+    if (k === 'o' && !Input.capture) {
+      e.preventDefault();
+
+      if (e.shiftKey) {
+        Skizzle.exportAllSprites();
+      } else {
+        Skizzle.exportSprites();
+      }
+    }
+
     if (!down.has(k)) { down.add(k); queued.add(k); }
   }, true);
 

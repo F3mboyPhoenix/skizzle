@@ -159,7 +159,7 @@
     for (let i = 0; i < 8; i++) pts.push([Math.cos(i * TAU / 8 + TAU / 16) * 16, Math.sin(i * TAU / 8 + TAU / 16) * 16]);
     poly(c, pts);
     c.fillStyle = gold ? linear(c, -14, -14, 14, 14, [[0, '#ffe27a'], [0.5, '#f0b81c'], [1, '#9a6a00']])
-                       : linear(c, -14, -14, 14, 14, [[0, '#b27a45'], [1, '#6a3d1b']]);
+      : linear(c, -14, -14, 14, 14, [[0, '#b27a45'], [1, '#6a3d1b']]);
     c.fill(); c.lineWidth = 1.5; c.strokeStyle = gold ? '#5a3c00' : '#3a200d'; c.stroke();
     c.fillStyle = gold ? '#fff6c8' : '#d8b07a';
     for (const [x, y] of [[-10, -10], [10, -10], [-10, 10], [10, 10]]) {
@@ -520,7 +520,7 @@
   // ---------- tool painters (32x32 icons) ----------
   function metal(c, gold, x0, y0, x1, y1) {
     c.fillStyle = gold ? linear(c, x0, y0, x1, y1, [[0, '#fff3a0'], [0.45, '#f5c21c'], [1, '#b07a00']])
-                       : linear(c, x0, y0, x1, y1, [[0, '#e4e9f0'], [0.5, '#9aa3b2'], [1, '#5b6475']]);
+      : linear(c, x0, y0, x1, y1, [[0, '#e4e9f0'], [0.5, '#9aa3b2'], [1, '#5b6475']]);
     c.strokeStyle = gold ? '#7a5200' : '#2f3644';
   }
   function handle(c, x0, y0, x1, y1) {
@@ -960,8 +960,8 @@
   // sprite, irow/istep the same for the 32 px item icon.
   const WALL_PAL = {
     stone: { base: '#6b6e78', a: '#8b8f9b', b: '#9a9ea9', mortar: '#3f424c', edge: '#2b2d35', hi: 'rgba(255,255,255,0.28)', rows: 2, bw: 25, irow: 2, istep: 10 },
-    wood:  { base: '#5a3a1a', a: '#a8733c', b: '#bb8a50', mortar: '#4a2c12', edge: '#33190a', hi: 'rgba(255,230,190,0.30)', rows: 1, bw: 20, irow: 1, istep: 6 },
-    gold:  { base: '#8a6a10', a: '#e0aa1a', b: '#f7d54e', mortar: '#8a6205', edge: '#4a3504', hi: 'rgba(255,255,230,0.55)', rows: 2, bw: 25, irow: 2, istep: 10 },
+    wood: { base: '#5a3a1a', a: '#a8733c', b: '#bb8a50', mortar: '#4a2c12', edge: '#33190a', hi: 'rgba(255,230,190,0.30)', rows: 1, bw: 20, irow: 1, istep: 6 },
+    gold: { base: '#8a6a10', a: '#e0aa1a', b: '#f7d54e', mortar: '#8a6205', edge: '#4a3504', hi: 'rgba(255,255,230,0.55)', rows: 2, bw: 25, irow: 2, istep: 10 },
   };
   function paintWall(c, len, th, tier, kind) {
     const x0 = 2, y0 = 2, P = WALL_PAL[kind] || WALL_PAL.stone;
@@ -1164,6 +1164,173 @@
       const paint = ICONS[key];
       return make(32, 32, 0, 0, c => { if (paint) paint(c); });
     });
+  };
+  function buildExportCatalog() {
+    // Build every tree variant.
+    for (let i = 0; i < 3; i++) sprites.tree(i, 0);
+
+    // Build fixed map sprites.
+    sprites.lake();
+    sprites.bush();
+    sprites.decoy();
+    sprites.beacon();
+    sprites.bed();
+    sprites.chest();
+    sprites.farm();
+    sprites.stoneMine();
+    sprites.well();
+    sprites.playerBullet();
+    sprites.mine();
+
+    // Build both campfire states and every animation frame.
+    for (const lit of [false, true]) {
+      const frames = lit ? 3 : 1;
+      for (let frame = 0; frame < frames; frame++) {
+        sprites.campfire(lit, frame);
+      }
+    }
+
+    // Build every pad animation frame.
+    for (let frame = 0; frame < 4; frame++) {
+      sprites.pad(frame);
+    }
+
+    // Build turret bases.
+    sprites.turretBase(1);
+    sprites.turretBase(2);
+
+    // Build both teams' bullets.
+    sprites.bullet('red');
+    sprites.bullet('blue');
+
+    // Build every tank hull variant.
+    const arches = [
+      undefined,
+      'rusher',
+      'sniper',
+      'tank',
+      'scavenger',
+      'balanced',
+    ];
+
+    for (const team of ['red', 'blue']) {
+      for (const isPlayer of [false, true]) {
+        for (const arch of arches) {
+          sprites.tank(team, isPlayer, arch);
+        }
+      }
+
+      for (const vip of ['phoenix', 'spaceship', 'bat']) {
+        sprites.tank(team, false, undefined, vip);
+      }
+    }
+
+    // Export the normally live-drawn turret tops.
+    cached('turretTop', () => make(48, 32, 16, 16, c => {
+      sprites.drawTurretTop(c, 16, 16, 0, false);
+    }));
+
+    cached('turretTopGold', () => make(48, 32, 16, 16, c => {
+      sprites.drawTurretTop(c, 16, 16, 0, true);
+    }));
+
+    // Export the normally live-drawn tank tops.
+    for (const arch of arches) {
+      const name = 'tankTop' + (arch || 'default');
+
+      cached(name, () => make(48, 32, 16, 16, c => {
+        sprites.drawTankTop(c, 16, 16, 0, arch);
+      }));
+    }
+
+    for (const vip of ['phoenix', 'spaceship', 'bat']) {
+      cached('tankTop' + vip, () => make(48, 32, 16, 16, c => {
+        sprites.drawTankTop(c, 16, 16, 0, undefined, vip);
+      }));
+    }
+
+    // Build every wall style, orientation, and damage tier.
+    for (const kind of ['stone', 'wood', 'gold']) {
+      for (const vert of [false, true]) {
+        for (let tier = 0; tier <= 2; tier++) {
+          sprites.wall(vert, tier, kind);
+        }
+      }
+    }
+
+    // Build every gate orientation and damage tier.
+    for (const vert of [false, true]) {
+      for (let tier = 0; tier <= 2; tier++) {
+        sprites.gate(vert, tier);
+      }
+    }
+
+    // Build every spike trap wear state.
+    for (let wear = 0; wear <= 2; wear++) {
+      sprites.spikes(wear);
+    }
+
+    // Build every critter, direction, and walking frame.
+    for (const kind of ['cow', 'pig', 'chicken']) {
+      for (const dir of [-1, 1]) {
+        for (let frame = 0; frame < 2; frame++) {
+          sprites.critter(kind, dir, frame);
+        }
+      }
+    }
+
+    // Build every item icon.
+    for (const key of Object.keys(ICONS)) {
+      sprites.icon(key);
+    }
+  }
+
+  async function downloadSpriteCache(zipFilename) {
+    const zip = new JSZip();
+    let fileCount = 0;
+
+    for (const [name, canvas] of cache) {
+      const blob = await new Promise(resolve => {
+        canvas.toBlob(resolve, 'image/png');
+      });
+
+      if (!blob) {
+        console.error('Failed to export sprite:', name);
+        continue;
+      }
+
+      const filename = name.replace(/[^a-z0-9_-]/gi, '_') + '.png';
+      zip.file(filename, blob);
+      fileCount++;
+    }
+
+    if (fileCount === 0) {
+      console.error('Export aborted: no sprites were available to export.');
+      return false;
+    }
+
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = zipFilename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    return true;
+  }
+
+  S.exportSprites = async function () {
+    return downloadSpriteCache('cached-sprites.zip');
+  };
+
+  S.exportAllSprites = async function () {
+    buildExportCatalog();
+    return downloadSpriteCache('sprites.zip');
   };
 
   S.sprites = sprites;
